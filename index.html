@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kunlik ishlab chiqarish</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#E7E6E1;--card:#F7F6F2;--ink:#1D2125;--mute:#4A4F55;--line:#B9B7AE;--field:#8C8A82;--input:#fff;--sel:#FFF6D6;--accent:#C2410C;--ok:#1F6B3A;--err:#B3261E}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14171A;--card:#1E2226;--ink:#F1F0EB;--mute:#B4B7BB;--line:#3A4046;--field:#5C636A;--input:#14171A;--sel:#3A3315;--accent:#E0612A;--ok:#5CC283;--err:#FF8A80}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0px)}
+button:focus-visible,input:focus-visible{outline:3px solid #FFC21A;outline-offset:2px}
+.top{background:#1D2125;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cd{font-family:'Barlow Condensed',sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:24px}
+.card{background:var(--card);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:22px}
+.lbl{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.f{display:flex;flex-direction:column;gap:8px}
+h1{margin:0;font-weight:700;font-size:32px;line-height:1.05;text-transform:uppercase;letter-spacing:.02em}
+input{font-family:inherit;color:var(--ink);background:var(--input);border:1px solid var(--field)}
+.dd{position:relative}
+.dd-btn{width:100%;display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 16px;background:var(--input);color:var(--ink);border:1px solid var(--field);cursor:pointer;font-family:inherit;text-align:left}
+.dd-btn[aria-expanded=true]{border:2px solid #1D2125;padding:7px 15px}
+.dd-name{flex:1;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:24px}
+.chev{transition:transform .15s}
+.dd-btn[aria-expanded=true] .chev{transform:rotate(180deg)}
+.dd-list{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);margin:0;padding:0;list-style:none;background:var(--input);border:2px solid #1D2125;box-shadow:0 8px 20px rgba(0,0,0,.18);display:none}
+.dd-list.open{display:block}
+.dd-list li{display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
+.dd-list li:last-child{border-bottom:0}
+.dd-list li:hover,.dd-list li.act{background:var(--sel)}
+.dd-list li[aria-selected=true] .dd-name{font-weight:700}
+.tick{width:20px;color:var(--ok);font-weight:700}
+.qty{display:flex}
+.qty input{flex:1;min-width:0;font-size:28px;font-weight:500;font-variant-numeric:tabular-nums;padding:10px 14px;min-height:56px;border-right:0}
+.qty div{display:flex;align-items:center;padding:0 18px;background:#1D2125;color:#FFC21A;font-weight:600;font-size:22px;letter-spacing:.04em}
+.save{font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:#fff;border:0;min-height:56px;width:100%;cursor:pointer;background:var(--accent)}
+.save:disabled{opacity:.6;cursor:wait}
+#msg{font-size:16px;font-weight:600;min-height:22px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="cd" style="font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase;color:#F7F6F2">[ZAVOD NOMI]</div>
+  <div id="today" style="font-size:14px;color:#C9C7BF"></div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="f" style="gap:6px">
+      <h1 class="cd">Kunlik ishlab chiqarish</h1>
+      <p style="margin:0;font-size:16px;line-height:1.5;color:var(--mute)">Tegirmon va sement turini tanlang, miqdorni kiriting.</p>
+    </div>
+
+    <div class="f">
+      <label class="lbl" for="sana">Sana</label>
+      <input id="sana" type="date" style="font-size:18px;padding:12px 14px;min-height:48px;width:100%">
+    </div>
+
+    <div class="f">
+      <div class="lbl" id="l1">Tegirmon</div>
+      <div class="dd" id="dd1"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="l1"><span class="ico"></span><span class="dd-name cur"></span><svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 7l7 7 7-7"/></svg></button><ul class="dd-list" role="listbox" aria-labelledby="l1" tabindex="-1"></ul></div>
+    </div>
+
+    <div class="f">
+      <div class="lbl" id="l2">Sement turi</div>
+      <div class="dd" id="dd2"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="l2"><span class="ico"></span><span class="dd-name cur"></span><svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 7l7 7 7-7"/></svg></button><ul class="dd-list" role="listbox" aria-labelledby="l2" tabindex="-1"></ul></div>
+    </div>
+
+    <div class="f">
+      <label class="lbl" for="tonna">Ishlab chiqarilgan miqdor</label>
+      <div class="qty"><input id="tonna" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0.0"><div class="cd">tonna</div></div>
+    </div>
+
+    <div class="f">
+      <button type="button" class="save cd" id="save">Saqlash</button>
+      <div id="msg" role="status"></div>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="cd" style="margin:0 0 4px;font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em">Oxirgi yozuvlar</h2>
+    <div style="font-size:14px;color:var(--mute);margin-bottom:8px">Shu telefondan yuborilganlar.</div>
+    <div id="rows" style="border-top:2px solid var(--ink)"></div>
+  </div>
+</div>
+
+<script>
+// ====== SOZLAMA: Worker manzilini shu yerga qo'ying ======
+var WORKER_URL = 'https://isisbmp.muzaffarboydadayev.workers.dev';
+// =========================================================
+var tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#1D2125'); } catch (e) {} }
+
+function pad(n){return String(n).padStart(2,'0')}
+var now=new Date();
+document.getElementById('sana').value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+document.getElementById('today').textContent='Bugun: '+pad(now.getDate())+'.'+pad(now.getMonth()+1)+'.'+now.getFullYear();
+
+var millIco=function(r){return '<svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="#C99400" stroke-width="3" aria-hidden="true"><circle cx="24" cy="24" r="'+r+'"/><circle cx="24" cy="24" r="3" fill="#C99400"/></svg>'};
+var bagIco='<svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="#C99400" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h28l3 6v24H7V18z"/><path d="M7 18h34M18 26h12"/></svg>';
+
+function makeDD(root,items){
+  var s=0,a=0,b=root.querySelector('.dd-btn'),l=root.querySelector('.dd-list');
+  function draw(){
+    root.querySelector('.ico').innerHTML=items[s].icon;
+    root.querySelector('.cur').textContent=items[s].name;
+    l.innerHTML=items.map(function(t,i){return '<li role="option" data-i="'+i+'" aria-selected="'+(i===s)+'"'+(i===a?' class="act"':'')+'><span class="tick">'+(i===s?'\u2713':'')+'</span>'+t.icon+'<span class="dd-name">'+t.name+'</span></li>'}).join('');
+  }
+  function op(v){l.classList.toggle('open',v);b.setAttribute('aria-expanded',v);if(v){a=s;draw()}}
+  function pk(i){s=i;a=i;op(false);draw();b.focus()}
+  b.addEventListener('click',function(){op(!l.classList.contains('open'))});
+  l.addEventListener('click',function(e){var li=e.target.closest('li');if(li)pk(+li.dataset.i)});
+  b.addEventListener('keydown',function(e){var o=l.classList.contains('open');
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!o){op(true);return}a=(a+(e.key==='ArrowDown'?1:items.length-1))%items.length;draw()}
+    else if((e.key==='Enter'||e.key===' ')&&o){e.preventDefault();pk(a)}
+    else if(e.key==='Escape'){op(false)}});
+  document.addEventListener('click',function(e){if(!root.contains(e.target))op(false)});
+  draw();
+  return function(){return items[s].name};
+}
+var getMill=makeDD(document.getElementById('dd1'),[
+  {name:'1-tegirmon',icon:millIco(10)},{name:'2-tegirmon',icon:millIco(14)},{name:'Katta tegirmon',icon:millIco(20)}]);
+var getType=makeDD(document.getElementById('dd2'),
+  ['Ikota','42.5 \u0446\u0435\u043c 1','42.5 \u0446\u0435\u043c 2','32.5 \u0446\u0435\u043c 2'].map(function(n){return {name:n,icon:bagIco}}));
+
+// oxirgi yozuvlar (shu qurilmada)
+function loadRecent(){try{return JSON.parse(localStorage.getItem('recent')||'[]')}catch(e){return[]}}
+function saveRecent(x){try{localStorage.setItem('recent',JSON.stringify(x))}catch(e){}}
+var recent=loadRecent();
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function drawRecent(){
+  document.getElementById('rows').innerHTML=recent.length?recent.map(function(r){
+    return '<div class="row"><div><div style="font-size:16px;font-weight:600">'+esc(r.mill)+' \u00b7 '+esc(r.type)+'</div><div style="font-size:14px;color:var(--mute)">'+esc(r.date)+'</div></div><div class="cd" style="font-weight:600;font-size:26px;white-space:nowrap">'+esc(r.tons)+' t</div></div>';
+  }).join(''):'<div style="padding:14px 0;color:var(--mute)">Hali yozuv yo\u2019q.</div>';
+}
+drawRecent();
+
+var msg=document.getElementById('msg'),btn=document.getElementById('save');
+function say(t,ok){msg.textContent=t;msg.style.color=ok?'var(--ok)':'var(--err)'}
+btn.addEventListener('click',function(){
+  var tons=parseFloat(document.getElementById('tonna').value);
+  var date=document.getElementById('sana').value;
+  if(!date){say('Sanani tanlang.');return}
+  if(!(tons>0)){say('Miqdorni kiriting (0 dan katta).');return}
+  if(!tg||!tg.initData){say('Formani Telegram ichida oching.');return}
+  var p={initData:tg.initData,date:date,mill:getMill(),type:getType(),tons:tons};
+  btn.disabled=true;say('Yuborilmoqda\u2026',true);
+  fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
+    .then(function(r){return r.json()})
+    .then(function(j){
+      if(!j.ok)throw new Error(j.error||'xato');
+      say('Guruhga yuborildi \u2713',true);
+      var d=date.split('-');
+      recent.unshift({mill:p.mill,type:p.type,tons:String(tons),date:d[2]+'.'+d[1]+'.'+d[0]});
+      recent=recent.slice(0,5);saveRecent(recent);drawRecent();
+      document.getElementById('tonna').value='';
+      if(tg&&tg.HapticFeedback)try{tg.HapticFeedback.notificationOccurred('success')}catch(e){}
+    })
+    .catch(function(e){say('Yuborilmadi: '+e.message+'. Qayta urinib ko\u2019ring.')})
+    .finally(function(){btn.disabled=false});
+});
+</script>
+</body>
+</html>
